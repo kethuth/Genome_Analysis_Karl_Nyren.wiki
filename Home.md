@@ -54,6 +54,14 @@ $ python quast.py assembly -o /output_dir # Evaluate the contigs
 $ python quast.py -R reference_genome assembly # Evaluate the contigs compared to reference genome. Note: Assembled genome from the paper
 ```
 
+GC content, in 100 bp slices out of the contigs, is 37.79 %. N50 is 2,773,702, which is also the largest contig, covering the chromosome of _E. faecium_. Total number of contigs acquired was 8. 
+
+Length of assembled genome was 32096 bp shorter than reference genome taken from [Zhang et al. 2017](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-017-4299-9). The GC content in the reference was 37.70 %, 12 misassembled blocks, and approximately 98 % coverage to the reference. 
+
+By the looks of our alignment to the genome (see figure below) we can observe an mismatch in startsite of the chromosome. Due to circular structure this is very much possible and not a major issue since it only involves the one main chromosome. 
+
+![Alignment of assembly to reference taken from Zhang et al. 2017](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/tree/master/Molecular_Evolution_Project/Figures/DNA_assembly_alignment.png)
+
 ## Structural and functional annotation
 For structural and functional analysis we will use [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml), this data will be needed later on when we are going to perform differential expression analysis. 
 
@@ -63,6 +71,7 @@ $ prokka --outdir mydir --prefix mygenome contigs.fa
 # Visualize it in Artemis
 $ art mydir/mygenome.gff
 ```
+
 
 ## Synteny comparison with a closely related genome
 A Maximum Likelyhood Phylogenetic tree will be created using [ParSNP](https://harvest.readthedocs.io/en/latest/content/parsnp.html), using core genome of _E. faecium_ and 72 _E. Faecium_ strains. _Note: use -c  and -x_
