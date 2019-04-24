@@ -60,7 +60,8 @@ Length of assembled genome was 32096 bp shorter than reference genome taken from
 
 By the looks of our alignment to the genome (see figure below) we can observe an mismatch in startsite of the chromosome. Due to circular structure this is very much possible and not a major issue since it only involves the one main chromosome. 
 
-![Alignment of assembly to reference taken from Zhang et al. 2017](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/tree/master/Molecular_Evolution_Project/Figures/DNA_assembly_alignment.png)
+![Alignment of assembly to reference taken from Zhang et al. 2017](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/DNA_assembly_alignment.png)
+
 
 ## Structural and functional annotation
 For structural and functional analysis we will use [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml), this data will be needed later on when we are going to perform differential expression analysis. 
@@ -71,10 +72,15 @@ $ prokka --outdir mydir --prefix mygenome contigs.fa
 # Visualize it in Artemis
 $ art mydir/mygenome.gff
 ```
-
+The annotation gained a total of 3044 possible coding sequences in our assembly. When comparing to the papers annotation we are missing 51 coding sequences and reasons to this is to determine. However, difficulties with assignment of protein coding sequences is a concernm, for instance [Warren, Andrew S et al. 2010](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3098052/) found that smaller coding proteins were hard to assign in common annotational tools. 
 
 ## Synteny comparison with a closely related genome
+
+THIS PART IS SUBJECT TO CHANGE!
+
 A Maximum Likelyhood Phylogenetic tree will be created using [ParSNP](https://harvest.readthedocs.io/en/latest/content/parsnp.html), using core genome of _E. faecium_ and 72 _E. Faecium_ strains. _Note: use -c  and -x_
+
+
 
 ## Reads preprocessing: Trimming + quality check (before and after)
 We need to preprocess Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe posible events. 
@@ -122,4 +128,3 @@ As for milestones for the project:
 As for data management I intend to follow as an simplistic system as possible. Visualized below is different steps that will be taken during the project, and thus information about them will be saved accordingly. I will keep my data separated after their processing and before their processing, and the processing part - mostly done by scripts - will be notified in both lab notes as well as saved scripts in a script folder. The meta data of raw, trimmed and evaluated data will be kept in separate folders respectively, divided after their purpose in the project. For post processing purposes the outcome of the processed data will be separated after purpose as well, and so will the output of the post analyses. 
 
 ![Data management plan](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Molecular_Evolution_Project/Figures/data_management.png)
-Welcome to the Genome_Analysis_Karl_Nyren wiki!
