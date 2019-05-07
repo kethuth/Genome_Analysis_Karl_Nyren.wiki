@@ -77,16 +77,10 @@ The annotation gained a total of 3044 possible coding sequences in our assembly.
 ## Synteny comparison with a closely related genome
 Synteny comparison will be performed by comparing the assembled genome to the papers genome as well as to an public record of _E. hirae_. The comparison to the paper will tell us a bit more about how the assembly, since we used another software, is different and the one to the closely related one will hopefully give us some insight into vancomycin resistant genes. Í chose _E. hirae_ due to resistance for vancomycin has been prooven by [Toosa, H et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3433965/) and is closely related to _E. faeciunm_([Naser et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1153757/)).
 
-Without going any further into analysis of the synteny, which could be done after the differential analysis, we can say that our genome does compare better with the papers genome than the _E. hirae_. A lot of inversions are seen in the alignment which could be due to the shift in the starting sequence that we observed above in the mummerplot. The figures of synteny can be found [here](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Project_Data/Data_Rackham/Synteny_Comparison/Comparisons/)
-
-THIS PART IS SUBJECT TO CHANGE!
-
-A Maximum Likelyhood Phylogenetic tree will be created using [ParSNP](https://harvest.readthedocs.io/en/latest/content/parsnp.html), using core genome of _E. faecium_ and 72 _E. Faecium_ strains. _Note: use -c  and -x_
-
-
+Without going any further into analysis of the synteny, to be done after the differential analysis, we can say that our genome does compare better with the papers genome than the _E. hirae_. A lot of inversions are seen in the alignment which could be due to the shift in the starting sequence that we observed above in the mummerplot. The figures of synteny can be found [here](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Project_Data/Data_Rackham/Synteny_Comparison/Comparisons/)
 
 ## Reads preprocessing: Trimming + quality check (before and after)
-We need to preprocess Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe posible events. 
+We need to pre-process Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe posible events. 
 
    - We use [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) in order to observe if there are any major issues with the data. 
 
@@ -100,8 +94,18 @@ $ zcat *fastq.gz | fastqc stdin:my_results --outdir=/some/special/dir_
 $ java -jar <"path to trimmomatic.jar"> PE [-threads <"threads] [-phred33 | -phred64] [-trimlog <"logFile">] ">] [-basein <"inputBase"> | <"input 1"> <"input 2">] [-baseout <"outputBase"> | <"unpaired output 1"> <"paired output 2"> <"unpaired output 2"> <"step 1">_)
 ```
 
+The input for the Trimmomatic will be a subset of the raw untrimmed reads from the paper, we will thus only be able to observe the difference in quality before and after trimming, but not do any comparison to the papers quality since they will have a lot more sequences as their input. 
+
+![Major differences between before and after trimming, output from FastQC](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/trimming_analysis.png)
+
+After trimming the number of reads went down from approximately 280k reads to slim 3k reads. We have removed adapters from the reads, and reduced sequence duplication. As seen in the figure above, there where some major differences seen in the sequence content(A, C) before and after trimming where peaks are evened out. We also see that the theoretical GC-content is now fitting better to the sequences we have(B, D).
+
 ## RNA-Seq reads alignment against assembled genome
 To identify the genes expresed in the _E. faecium_, RNA-seq reads will be alligned using [BWA](http://bio-bwa.sourceforge.net/). The process will be the same for these reads, since they are in cDNA format after Illumina processing, and as before quality and trimming is required before processing. 
+
+```shell
+$ 
+```
 
 ## Differential expression analysis between rich medium and heat-inactivated serum conditions
 Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. Htseq is then used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as R. 
