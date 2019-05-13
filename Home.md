@@ -101,14 +101,24 @@ The input for the Trimmomatic will be a subset of the raw untrimmed reads from t
 After trimming the number of reads went down from approximately 280k reads to slim 3k reads. We have removed adapters from the reads, and reduced sequence duplication. As seen in the figure above, there where some major differences seen in the sequence content(A, C) before and after trimming where peaks are evened out. We also see that the theoretical GC-content is now fitting better to the sequences we have(B, D).
 
 ## RNA-Seq reads alignment against assembled genome
-To identify the genes expresed in the _E. faecium_, RNA-seq reads will be alligned using [BWA](http://bio-bwa.sourceforge.net/). The process will be the same for these reads, since they are in cDNA format after Illumina processing, and as before quality and trimming is required before processing. 
+To identify the genes expresed in the _E. faecium_, RNA-seq reads will be alligned using [BWA](http://bio-bwa.sourceforge.net/). The process will be the same for these reads as above DNA reads, since they are in cDNA format after Illumina processing, and as before quality and trimming is required before processing. Important here is that the assembly is indexed, and if not perform the indexing step(_bwa index <"assembly">_)
 
 ```shell
-$ 
+$ module load bioinfo-tools
+$ module load load bwa/0.7.8
+$ module load samtools/1.9
+$ bwa mem -M <assembly> <read_1> <read_2> | samtools sort -o ~/path/to/output_dir # We parse it directly through samtools to make a storted file to be used in ht-seq
 ```
 
 ## Differential expression analysis between rich medium and heat-inactivated serum conditions
 Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. Htseq is then used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as R. 
+
+```shell
+$ module load bioinfo-tools
+$ module load htseq/0.9.1
+$ module load samtools/1.9
+$ samtools view <alignment> | htseq-count -f bam -t CDS <alignment> <annotated_assembly> > <output_counts> 
+```
 
 # Time frame
 As for time plan there is only so far one can prepare, the assesment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 
