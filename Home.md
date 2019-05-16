@@ -67,11 +67,14 @@ By the looks of our alignment to the genome (see figure below) we can observe an
 For structural and functional analysis we will use [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml), this data will be needed later on when we are going to perform differential expression analysis. 
 
 ```shell
+$ module load bioinfo-tools
+$ module load prokka/1.12-12547ca
 $ prokka --outdir mydir --prefix mygenome contigs.fa
-
-# Visualize it in Artemis
+$
+$ # Visualize it in Artemis
 $ art mydir/mygenome.gff
 ```
+
 The annotation gained a total of 3044 possible coding sequences in our assembly. When comparing to the papers annotation we are missing 51 coding sequences and reasons to this is to determine. However, difficulties with assignment of protein coding sequences is a concernm, for instance [Warren, Andrew S et al. 2010](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3098052/) found that smaller coding proteins were hard to assign in common annotational tools. 
 
 ## Synteny comparison with a closely related genome
@@ -111,7 +114,7 @@ $ bwa mem -M <assembly> <read_1> <read_2> | samtools sort -o ~/path/to/output_di
 ```
 
 ## Differential expression analysis between rich medium and heat-inactivated serum conditions
-Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. Htseq is then used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as R. 
+Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. Htseq is then used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as [DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8) in R. 
 
 ```shell
 $ module load bioinfo-tools
