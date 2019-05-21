@@ -97,7 +97,7 @@ $ zcat *fastq.gz | fastqc stdin:my_results --outdir=/some/special/dir_
 $ java -jar <"path to trimmomatic.jar"> PE [-threads <"threads] [-phred33 | -phred64] [-trimlog <"logFile">] ">] [-basein <"inputBase"> | <"input 1"> <"input 2">] [-baseout <"outputBase"> | <"unpaired output 1"> <"paired output 2"> <"unpaired output 2"> <"step 1">_)
 ```
 
-The input for the Trimmomatic will be a subset of the raw untrimmed reads from the paper, we will thus only be able to observe the difference in quality before and after trimming, but not do any comparison to the papers quality since they will have a lot more sequences as their input. 
+The input for Trimmomatic will be a subset of the raw untrimmed reads from the paper, we will thus only be able to observe the difference in quality before and after trimming, but not do any comparison to the papers quality since they will have a lot more sequences as their input. 
 
 ![Major differences between before and after trimming, output from FastQC](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/trimming_analysis.png)
 
@@ -121,6 +121,18 @@ $ module load bioinfo-tools
 $ module load htseq/0.9.1
 $ module load samtools/1.9
 $ samtools view <alignment> | htseq-count -f bam -t CDS <alignment> <annotated_assembly> > <output_counts> 
+```
+
+## Correction of assembly with Nanopore and Illumina reads
+Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cab.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
+
+```shell
+$ module load bioinfo-tools
+$ module load spades/3.9.0
+$ spades.py --pe<#>-1 <file_name> --pe<#>-2 <file_name> \
+    --nanopore <file_name> \ 
+    --untrusted-contigs <file_name> \
+    -o <output_dir> 
 ```
 
 # Time frame
