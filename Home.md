@@ -45,13 +45,15 @@ $ pilon --genome genome.fasta --frags <frags.bam>
 
 ## Assembly evaluation
 Visualize it in IGV, load Java, IGV, run IGV-node
-To evaluate the assembly we are going to use both [QUAST](http://quast.sourceforge.net/) and [MUMmerplot](https://jmonlong.github.io/Hippocamplus/2017/09/19/mummerplots-with-ggplot2/).
+To evaluate the assembly we are going to use both [QUAST](http://quast.sourceforge.net/) which includes [MUMmerplot](https://jmonlong.github.io/Hippocamplus/2017/09/19/mummerplots-with-ggplot2/) for visualizing the alignment.
 
 The plan is to evaluate the assembly by itself in QUAST, and also compare the gathered assembly to the assembly created in the paper.
 
 ```shell 
-$ python quast.py assembly -o /output_dir # Evaluate the contigs
-$ python quast.py -R reference_genome assembly # Evaluate the contigs compared to reference genome. Note: Assembled genome from the paper
+$ module load bioinfo-tools
+$ module load quast/4.5.4 
+$ quast.py assembly -o /output_dir # Evaluate the contigs
+$ quast.py -R reference_genome assembly # Evaluate the contigs compared to reference genome. Note: Assembled genome from the paper
 ```
 
 GC content, in 100 bp slices out of the contigs, is 37.79 %. N50 is 2,773,702, which is also the largest contig, covering the chromosome of _E. faecium_. Total number of contigs acquired was 8. 
@@ -123,17 +125,22 @@ $ module load samtools/1.9
 $ samtools view <alignment> | htseq-count -f bam -t CDS <alignment> <annotated_assembly> > <output_counts> 
 ```
 
+![deseq2 canu assembly plots](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/deseq2_canu_assembly_plots.png)
+
+We see that we get a clear cut paring of the two groups through the PCA(see [deseq2 canu assembly plots] A). We get an PCA that can explain 99% of the variance and thus separate the two smaples depending on the gene expression. From the Volcano plots we see the log2 fold change in expression between BH and Serum, compared to the overall mean of normalized counts. Red dots here indicate that with 90 % certainty there is a difference in the two samples. Since we are doing multiple testings on different variables DESeq2 decided to implement p-value adjustment to account for overflow in false positives. We Also get the more intereseting resuilts of top 500 results with adjusted p-value. This p-value is adjusted by False Discovery Rate(FDR), where we find a lot of hypothetical proteins in the top. We do not find the purine gene cluster that they found in the paper, instead we seem to have gained a lot of acetyl related proteins. I do believe that either there is faults in my annotations, especially since the most accounted protein is from vertebrates, or it could be due to lacking annotation data for the strain. The latter is howver less probable since the paper and other classmates of mine have gotten more reasonable and comparable results. I would either go back into the annotation step or try to first finish the assembly and then re-annotate the data.
+
 ## Correction of assembly with Nanopore and Illumina reads
 Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cab.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
 
 ```shell
 $ module load bioinfo-tools
 $ module load spades/3.9.0
-$ spades.py --pe<#>-1 <file_name> --pe<#>-2 <file_name> \
+$ spades.py -1 <forwad_reads> -2 <reverse_reads> \
     --nanopore <file_name> \ 
-    --untrusted-contigs <file_name> \
+    --untrusted-contigs <canu_contigs> \
     -o <output_dir> 
 ```
+
 
 # Time frame
 As for time plan there is only so far one can prepare, the assesment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 

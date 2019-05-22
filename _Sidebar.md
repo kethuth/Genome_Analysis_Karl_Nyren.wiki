@@ -8,6 +8,7 @@
   * [Reads Pre-processing][read_proc]
   * [RNA-Seq alignment][rna_align]
   * [Differential expression analysis][diff_expr_analysis]
+  * [Correction of assembly with Nanopore and Illumina reads][corr_assembly]
 * [Time frame]
 * [Data management plan][data_plan]
 
@@ -22,3 +23,4 @@
 [diff_expr_analysis]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#differential-expression-analysis-between-rich-medium-and-heat-inactivated-serum-conditions
 [Time Frame]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#time-frame
 [data_plan]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#data-management-plan
+[corr_assembly]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#correction-of-assembly-with-nanopore-and-illumina-reads
