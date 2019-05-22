@@ -116,7 +116,7 @@ $ bwa mem -M <assembly> <read_1> <read_2> | samtools sort -o ~/path/to/output_di
 ```
 
 ## Differential expression analysis between rich medium and heat-inactivated serum conditions
-Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. Htseq is then used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as [DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8) in R. 
+Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. [HTSeq](https://academic.oup.com/bioinformatics/article/31/2/166/2366196) is then going to be used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as [DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8) in R. 
 
 ```shell
 $ module load bioinfo-tools
