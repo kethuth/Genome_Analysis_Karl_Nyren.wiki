@@ -127,7 +127,13 @@ $ samtools view <alignment> | htseq-count -f bam -t CDS <alignment> <annotated_a
 
 ![deseq2 canu assembly plots](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/deseq2_canu_assembly_plots.png)
 
-We see that we get a clear cut paring of the two groups through the PCA(see [[deseq2 canu assembly plots]] A). We get an PCA that can explain 99% of the variance and thus separate the two smaples depending on the gene expression. From the Volcano plots we see the log2 fold change in expression between BH and Serum, compared to the overall mean of normalized counts. Red dots here indicate that with 90 % certainty there is a difference in the two samples. Since we are doing multiple testings on different variables DESeq2 decided to implement p-value adjustment to account for overflow in false positives. We Also get the more intereseting resuilts of top 500 results with adjusted p-value. This p-value is adjusted by False Discovery Rate(FDR), where we find a lot of hypothetical proteins in the top. We do not find the purine gene cluster that they found in the paper, instead we seem to have gained a lot of acetyl related proteins. I do believe that either there is faults in my annotations, especially since the most accounted protein is from vertebrates, or it could be due to lacking annotation data for the strain. The latter is howver less probable since the paper and other classmates of mine have gotten more reasonable and comparable results. I would either go back into the annotation step or try to first finish the assembly and then re-annotate the data.
+We see that we get a clear cut paring of the two groups through the PCA(see A above). We get an PCA that can explain 99% of the variance and thus separate the two samples depending on the gene expression. From the Volcano plots (see B and C above) we see the log-2 fold change in expression between BH and Serum, compared to the overall mean of normalized counts. Red dots here indicate that with 90 % certainty there is a difference in the two samples. Since we are doing multiple testings on different variables DESeq2 decided to implement p-value adjustment to account for overflow in false positives. 
+
+![deseq2 canu assembly top](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/deseq2_canu_assembly_top_diff.png)
+
+The table above shows the top results of top 500 differentially expressed genes with adjusted p-value. This p-value is adjusted by False Discovery Rate(FDR). In the result we gained we find a lot of hypothetical proteins in the top. We do not find the purine gene cluster that they found in the paper, instead we seem to have gained a lot of acetyl related proteins. 
+
+This can either be due to the fact that I did not have a complete assembly from the get go, thus I have decided to go further and complete the assembly with the help of spades and the Nanopore and Illumina short-reads. After the assembly I will redo the annotation again with prokka and then realign the transcript-reads to the new assembly with another aligner, bowtie2, which was used in the paper. Hopefully this will yield a better result.   
 
 ## Correction of assembly with Nanopore and Illumina reads
 Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cab.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
@@ -140,6 +146,9 @@ $ spades.py -1 <forwad_reads> -2 <reverse_reads> \
     --untrusted-contigs <canu_contigs> \
     -o <output_dir> 
 ```
+
+To make some evaluations I decided yo use quast as we did above, once again by using the assembly from the paper as the reference.
+
 
 
 # Time frame
