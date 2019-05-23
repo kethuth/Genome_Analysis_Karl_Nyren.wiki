@@ -9,6 +9,8 @@
   * [RNA-Seq alignment][rna_align]
   * [Differential expression analysis][diff_expr_analysis]
   * [Correction of assembly with Nanopore and Illumina reads][corr_assembly]
+      - [Evaluation of new assembly][corr_assembly_eval]
+      - [Differences in annotation, mapping and differential expression][differences_anno_map_diffexpr]
 * [Time frame]
 * [Data management plan][data_plan]
 
@@ -24,3 +26,5 @@
 [Time Frame]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#time-frame
 [data_plan]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#data-management-plan
 [corr_assembly]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#correction-of-assembly-with-nanopore-and-illumina-reads
+[corr_assembly_eval]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#evaluation-of-new-assembly
+[differences_anno_map_diffexpr]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#differences-in-annotation-mapping-and-differential-expression
