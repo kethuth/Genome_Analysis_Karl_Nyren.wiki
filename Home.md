@@ -5,7 +5,7 @@ The aim for the following project is to mimic a previous bioinformatic study to 
 In the following section the tools and their purpose in the above mentioned article will be given.
 
 ## Genome assembly with PacBio reads.
-Using the PacBio long reads data we don't use any quality checking tool. The reasong for this skip follows. Instead we channel this data into [Canu](https://canu.readthedocs.io/en/latest/) which is a de novo whole-genome shotgun assembler, replacing the Celera Assembler used in the paper (since Celera Assembler is decommissioned). As mentioned before, we skipped quality check and trimming since Canu does that for you. Following is some run of the required settings that will be used for Canu:
+Using the PacBio long reads data we don't use any quality checking tool, the reason for this skip follows. Instead we channel this data into [Canu](https://canu.readthedocs.io/en/latest/) which is a de novo whole-genome shotgun assembler, replacing the Celera Assembler used in the paper (since Celera Assembler is decommissioned). As mentioned before, we skipped quality check and trimming since Canu does that for you. Following is some run of the required settings that will be used for Canu:
     
 - Input is FASTA or FASTQ, uncompressed or compressed _Note: .zip is not supported_
 - Approximate genome size, for coverage determination, and tech used for read generation. _
@@ -60,7 +60,7 @@ GC content, in 100 bp slices out of the contigs, is 37.79 %. N50 is 2,773,702, w
 
 Length of assembled genome was 32096 bp shorter than reference genome taken from [Zhang et al. 2017](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-017-4299-9). The GC content in the reference was 37.70 %, 12 misassembled blocks, and approximately 98 % coverage to the reference. 
 
-By the looks of our alignment to the genome (see figure below) we can observe an mismatch in startsite of the chromosome. Due to circular structure this is very much possible and not a major issue since it only involves the one main chromosome. 
+By the looks of our alignment to the genome (see figure below) we can observe an mismatch in start site of the chromosome. Due to circular structure this is very much possible and not a major issue since it only involves the one main chromosome. 
 
 ![Alignment of assembly to reference taken from Zhang et al. 2017](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/DNA_assembly_alignment.png)
 
@@ -77,12 +77,12 @@ $ # Visualize it in Artemis
 $ art mydir/mygenome.gff
 ```
 
-The annotation gained a total of 3044 possible coding sequences in our assembly. When comparing to the papers annotation we are missing 51 coding sequences and reasons to this is to determine. However, difficulties with assignment of protein coding sequences is a concernm, for instance [Warren, Andrew S et al. 2010](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3098052/) found that smaller coding proteins were hard to assign in common annotational tools. 
+The annotation gained a total of 3044 possible coding sequences in our assembly. When comparing to the papers annotation we are missing 51 coding sequences and reasons to this is to determine. However, difficulties with assignment of protein coding sequences is a common issue (see [Warren, Andrew S et al. 2010](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3098052/), they found that smaller coding proteins were hard to assign in common annotational tools). 
 
 ## Synteny comparison with a closely related genome
-Synteny comparison will be performed by comparing the assembled genome to the papers genome as well as to an public record of _E. hirae_. The comparison to the paper will tell us a bit more about how the assembly, since we used another software, is different and the one to the closely related one will hopefully give us some insight into vancomycin resistant genes. Í chose _E. hirae_ due to resistance for vancomycin has been prooven by [Toosa, H et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3433965/) and is closely related to _E. faeciunm_([Naser et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1153757/)).
+Synteny comparison will be performed by comparing the assembled genome to the papers genome as well as to an public record of _E. hirae_. The comparison to the paper will tell us a bit more about how the assembly, since we used another software, is different and the one to the closely related one will hopefully give us some insight into vancomycin resistant genes. I chose _E. hirae_ due to resistance for vancomycin has been proven by [Toosa, H et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3433965/) and is closely related to _E. faeciunm_([Naser et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1153757/)).
 
-Without going any further into analysis of the synteny, to be done after the differential analysis, we can say that our genome does compare better with the papers genome than the _E. hirae_. A lot of inversions are seen in the alignment which could be due to the shift in the starting sequence that we observed above in the mummerplot. The figures of synteny can be found [here](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Project_Data/Data_Rackham/Synteny_Comparison/Comparisons/)
+Without going any further into analysis of the synteny, to be done after the differential analysis, we can say that our genome does compare better with the papers genome than the _E. hirae_. A lot of inversions are seen in the alignment which could be due to the shift in the starting sequence that we observed above in the MUMmerplot. The figures of synteny can be found [here](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Project_Data/Data_Rackham/Synteny_Comparison/Comparisons/)
 
 ## Reads preprocessing: Trimming + quality check (before and after)
 We need to pre-process Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe posible events. 
@@ -106,7 +106,7 @@ The input for Trimmomatic will be a subset of the raw untrimmed reads from the p
 After trimming the number of reads went down from approximately 280k reads to slim 3k reads. We have removed adapters from the reads, and reduced sequence duplication. As seen in the figure above, there where some major differences seen in the sequence content(A, C) before and after trimming where peaks are evened out. We also see that the theoretical GC-content is now fitting better to the sequences we have(B, D).
 
 ## RNA-Seq reads alignment against assembled genome
-To identify the genes expresed in the _E. faecium_, RNA-seq reads will be alligned using [BWA](http://bio-bwa.sourceforge.net/). The process will be the same for these reads as above DNA reads, since they are in cDNA format after Illumina processing, and as before quality and trimming is required before processing. Important here is that the assembly is indexed, and if not perform the indexing step(_bwa index <"assembly">_)
+To identify the genes expressed in the _E. faecium_, RNA-seq reads will be aligned using [BWA](http://bio-bwa.sourceforge.net/). The process will be the same for these reads as above DNA reads, since they are in cDNA format after Illumina processing, and as before quality and trimming is required before processing. Important here is that the assembly is indexed, and if not perform the indexing step(_bwa index <"assembly">_)
 
 ```shell
 $ module load bioinfo-tools
@@ -147,27 +147,27 @@ $ spades.py -1 <forwad_reads> -2 <reverse_reads> \
     -o <output_dir> 
 ```
 
-To make some evaluations I decided yo use quast as we did above, once again by using the assembly from the paper as the reference.
+To make some evaluations I decided yo use Quast as we did above, once again by using the assembly from the paper as the reference.
 
 ### Evaluation of new assembly
 The following data was extracted from the report created from Quast.
 
 ![spades asssembly alignment to reference](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/spades_assembly_mummerplot.png)
 
-By analysis of the MUMmerplot above we see that we again have some missassemblies occuring in our new assembly. In particular, we can see an inversion occuring in the region of 140k-225k mark. We do got a good overlap so the assembly can still complete the full 2.77 MB chromosome. 
+By analysis of the MUMmerplot above we see that we again have some misassemblies occurring in our new assembly. In particular, we can see an inversion occurring in the region of 140k-225k mark. We do see a good overlap so the assembly can still complete the full 2.77 MB chromosome. The reason to this is very unclear, especially since the old assembly was used as an guiding contig and the contig covering the chromosome did not have an inversion in this section.  
 
 ![Icarus viewer alignment to reference comparison](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_icarus_alignment.png)
 
-In the figure above we see the two alignment of contigs created in Canu(A) and the combined assembly from Spades(B). In general, the Spades assembly seem to have; more correctly assembled contigs, fewer contigs, fewer gaps in the assembly than the Canu assembly. This appints that the assembly that we now got is more complete.
+In the figure above we see the two alignment of contigs created in Canu(A) and the combined assembly from Spades(B). In general, the Spades assembly seem to have; more correctly assembled contigs, fewer contigs, fewer gaps in the assembly than the Canu assembly. This indicates that the assembly that we now got is more complete.
 
 ![Summary of Quast report, comparison canu and spades](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_report_rummary.png)
 
-Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that lasrge of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) inticates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
+Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the Canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that much of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) indicates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
 
 In summary, we did (not statistically proven) ever so slightly improve the assembly, and thus we continue by repeating the annotation step, modifying the alignment and then recalculating the differential expression. 
 
 ### Differences in annotation, mapping and differential expression
-Instead of using BWA, we wil be using bowtie2. This aligner is particularly good in aligning 50 - 100 bp reads. 
+Instead of using BWA, we will be using bowtie2. This aligner is particularly good in aligning 50 - 100 bp reads. 
 
 ```shell
 $ module load bioinfo-tools
@@ -178,7 +178,7 @@ $ bowtie2 -x <index_basename> -1 <pe_1> -2 <pe_2> | samtools view -bS | samtools
 ```
 
 # Time frame
-As for time plan there is only so far one can prepare, the assesment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 
+As for time plan there is only so far one can prepare, the assessment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 
 
 - Trimmomatic - 2 hours
 - Spades - 2 hours
