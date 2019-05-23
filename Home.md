@@ -164,7 +164,7 @@ In the figure above we see the two alignment of contigs created in Canu(A) and t
 
 Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that lasrge of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) inticates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
 
-In summary, we did (not statistically proven) improve the assembly ever so slightly, and thus we continue by repeating the annotation step, modifying the alignment and then recalculating the differential expression. 
+In summary, we did (not statistically proven) ever so slightly improve the assembly, and thus we continue by repeating the annotation step, modifying the alignment and then recalculating the differential expression. 
 
 ### Differences in annotation, mapping and differential expression
 Instead of using BWA, we wil be using bowtie2. This aligner is particularly good in aligning 50 - 100 bp reads. 
