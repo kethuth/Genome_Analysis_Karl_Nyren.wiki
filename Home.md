@@ -23,7 +23,7 @@ The files going forward into these are the contigs assembled from Canu.
 ```shell
 $ bwa index ref.fa # To first index the reference
 
-$ bwa mem -M <ref.fa> <read1.fa> <read1.fa> > lane.sam # Map the assembly with illumina reads for later correction in SAMtoools.
+$ bwa mem -M <ref.fa> <read1.fa> <read1.fa> > lane.sam # Map the assembly with illumina reads for later correction in SAMtoools/pilon.
 ```
 
 - Coverage of both the acquired assembly will be meassured with [SAMtools](http://www.htslib.org/) which is using short read alignments to the assembly created in the above BWA. SAMtools will report probable assembly and base-calling errors, which then can be corrected for.
@@ -133,10 +133,10 @@ We see that we get a clear cut paring of the two groups through the PCA(see A ab
 
 The table above shows the top results of top 500 differentially expressed genes with adjusted p-value. This p-value is adjusted by False Discovery Rate(FDR). In the result we gained we find a lot of hypothetical proteins in the top. We do not find the purine gene cluster that they found in the paper, instead we seem to have gained a lot of acetyl related proteins. 
 
-This can either be due to the fact that I did not have a complete assembly from the get go, thus I have decided to go further and complete the assembly with the help of spades and the Nanopore and Illumina short-reads. After the assembly I will redo the annotation again with prokka and then realign the transcript-reads to the new assembly with another aligner, bowtie2, which was used in the paper. Hopefully this will yield a better result.   
+This can either be due to the fact that I did not have a complete assembly from the get go, thus I have decided to go further and complete the assembly with the help of spades and the Nanopore and Illumina short-reads. After the assembly I will redo the annotation again with prokka and then realign the transcript-reads to the new assembly with another aligner, [bowtie2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), which was used in the paper. Hopefully this will yield a better result.   
 
 ## Correction of assembly with Nanopore and Illumina reads
-Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cab.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
+Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cabhttps://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
 
 ```shell
 $ module load bioinfo-tools
@@ -149,7 +149,33 @@ $ spades.py -1 <forwad_reads> -2 <reverse_reads> \
 
 To make some evaluations I decided yo use quast as we did above, once again by using the assembly from the paper as the reference.
 
+### Evaluation of new assembly
+The following data was extracted from the report created from Quast.
 
+![spades asssembly alignment to reference](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/spades_assembly_mummerplot.png)
+
+By analysis of the MUMmerplot above we see that we again have some missassemblies occuring in our new assembly. In particular, we can see an inversion occuring in the region of 140k-225k mark. We do got a good overlap so the assembly can still complete the full 2.77 MB chromosome. 
+
+![Icarus viewer alignment to reference comparison](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_icarus_alignment.png)
+
+In the figure above we see the two alignment of contigs created in Canu(A) and the combined assembly from Spades(B). In general, the Spades assembly seem to have; more correctly assembled contigs, fewer contigs, fewer gaps in the assembly than the Canu assembly. This appints that the assembly that we now got is more complete.
+
+![Summary of Quast report, comparison canu and spades](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_report_rummary.png)
+
+Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that lasrge of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) inticates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
+
+In summary, we did (not statistically proven) improve the assembly ever so slightly, and thus we continue by repeating the annotation step, modifying the alignment and then recalculating the differential expression. 
+
+### Differences in annotation, mapping and differential expression
+Instead of using BWA, we wil be using bowtie2. This aligner is particularly good in aligning 50 - 100 bp reads. 
+
+```shell
+$ module load bioinfo-tools
+$ module load samtools/1.9
+$ module load bowtie2/2.3.4.3
+$ bowtie2-build <assembly> <prefix> # Creates and bowtie2 index for the assembly, do this in a directory where you want it
+$ bowtie2 -x <index_basename> -1 <pe_1> -2 <pe_2> | samtools view -bS | samtools sort <output> # Baseout is sam, we want for storage store it as sorted bam files
+```
 
 # Time frame
 As for time plan there is only so far one can prepare, the assesment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 
