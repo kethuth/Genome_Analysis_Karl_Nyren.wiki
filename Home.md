@@ -131,9 +131,13 @@ We see that we get a clear cut paring of the two groups through the PCA(see A ab
 
 ![deseq2 canu assembly top](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/deseq2_canu_assembly_top_diff.png)
 
-The table above shows the top results of top 500 differentially expressed genes with adjusted p-value. This p-value is adjusted by False Discovery Rate(FDR). In the result we gained we find a lot of hypothetical proteins in the top. We do not find the purine gene cluster that they found in the paper, instead we seem to have gained a lot of acetyl related proteins. 
+The table above shows the top results of top 500 differentially expressed genes with adjusted p-value. This p-value is adjusted by False Discovery Rate(FDR). In the result we gained we find a lot of hypothetical proteins in the top. We do not find the purine gene cluster that they found in the paper, instead we seem to have gained a lot of acetyl related proteins. This is due to the fact that the table is showing top p-values, which does not grade it on the difference in expression. 
 
-This can either be due to the fact that I did not have a complete assembly from the get go, thus I have decided to go further and complete the assembly with the help of spades and the Nanopore and Illumina short-reads. After the assembly I will redo the annotation again with prokka and then realign the transcript-reads to the new assembly with another aligner, [bowtie2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), which was used in the paper. Hopefully this will yield a better result.   
+For this we are using clustering in R, extracting the top 20 varying expressions, log-transforming the data, and then cluster depending on medium and gene differential expression. 
+
+![Gene clustering of BH vs Serum](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/gene_clustering_BH_vs_Serum.png)
+
+We found the purine related protein in this clustering. The gradient is the log-fold change, where blue coloring is closer to no expression and 2 is closer to maximum expression. We see a clear clustering of the two growth mediums, where there is a clear up-regulation in serum samples. The 
 
 ## Correction of assembly with Nanopore and Illumina reads
 Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cabhttps://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
@@ -163,8 +167,6 @@ In the figure above we see the two alignment of contigs created in Canu(A) and t
 ![Summary of Quast report, comparison canu and spades](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_report_rummary.png)
 
 Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the Canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that much of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) indicates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
-
-In summary, we did (not statistically proven) ever so slightly improve the assembly, and thus we continue by repeating the annotation step, modifying the alignment and then recalculating the differential expression. 
 
 ### Differences in annotation, mapping and differential expression
 Instead of using BWA, we will be using bowtie2. This aligner is particularly good in aligning 50 - 100 bp reads. 
