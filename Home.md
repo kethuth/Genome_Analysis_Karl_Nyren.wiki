@@ -135,7 +135,7 @@ The table above shows the top results of top 500 differentially expressed genes 
 
 For this we are using clustering in R, extracting the top 20 varying expressions, log-transforming the data, and then cluster depending on medium and gene differential expression. 
 
-```scala
+```python
 setwd("~/Genome_Analysis/data_local/gene_counts")
 library("DESeq2")
 library("regionReport")
@@ -159,13 +159,14 @@ ddsHTSeq <- DESeqDataSetFromHTSeqCount(sampleTable = sampleTable,
 
 dds <- DESeq(ddsHTSeq)
 
+# Create the report from the DESeq2 package, 
 DESeq2Report(dds = dds, intgroup = "growth_medium")
 
-# 
+# Since expression data is 
 rld <- rlog(dds)
 resultsdds <- results(dds)
 
-change_filter <- which(resultsdds$log2FoldChange > 2 | resultsdds$log2FoldChange > 2 | resultsdds$log2FoldChange < 0.5 | resultsdds$log2FoldChange > -0.5)
+change_filter <- change_filter <- which(abs(resultsdds$log2FoldChange > 2) | abs(resultsdds$log2FoldChange < 0.5))
 
 topVarGenes <- head(order(-rowVars(assay(rld))),20)
 topVarGenes <- topVarGenes[(topVarGenes %in% change_filter)]
