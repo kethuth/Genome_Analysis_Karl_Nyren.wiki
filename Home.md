@@ -135,6 +135,50 @@ The table above shows the top results of top 500 differentially expressed genes 
 
 For this we are using clustering in R, extracting the top 20 varying expressions, log-transforming the data, and then cluster depending on medium and gene differential expression. 
 
+```scala
+setwd("~/Genome_Analysis/data_local/gene_counts")
+library("DESeq2")
+library("regionReport")
+library("genefilter")
+library("pheatmap")
+
+dirr <- "~/Genome_Analysis/data_local/gene_counts"
+
+sampleFiles <- grep("ERR",list.files(dirr),value=TRUE)
+
+growth_medium <- c('BH','BH','BH','SERUM','SERUM','SERUM')
+
+sampleTable <- data.frame(sampleName = sampleFiles,
+                          fileName = sampleFiles,
+                          growth_medium = growth_medium)
+
+ddsHTSeq <- DESeqDataSetFromHTSeqCount(sampleTable = sampleTable,
+                                       directory = dirr,
+                                       design = ~ growth_medium)
+
+
+dds <- DESeq(ddsHTSeq)
+
+DESeq2Report(dds = dds, intgroup = "growth_medium")
+
+# 
+rld <- rlog(dds)
+resultsdds <- results(dds)
+
+change_filter <- which(resultsdds$log2FoldChange > 2 | resultsdds$log2FoldChange > 2 | resultsdds$log2FoldChange < 0.5 | resultsdds$log2FoldChange > -0.5)
+
+topVarGenes <- head(order(-rowVars(assay(rld))),20)
+topVarGenes <- topVarGenes[(topVarGenes %in% change_filter)]
+
+mat <- assay(rld)[ topVarGenes, ]
+mat <- mat - rowMeans(mat)
+df <- as.data.frame(colData(rld)[,"growth_medium"])
+colnames(mat) <- c("BH1","BH2","BH3","Serum1","Serum2","Serum")
+colnames(df) <- "Growth Medium"
+rownames(df) <- colnames(mat)
+pheatmap(mat, annotation_col=df)
+```
+
 ![Gene clustering of BH vs Serum](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/gene_clustering_BH_vs_Serum.png)
 
 We found the purine related protein in this clustering. The gradient is the log-fold change, where blue coloring is closer to no expression and 2 is closer to maximum expression. We see a clear clustering of the two growth mediums, where there is a clear up-regulation in serum samples. The 
