@@ -166,7 +166,10 @@ DESeq2Report(dds = dds, intgroup = "growth_medium")
 rld <- rlog(dds)
 resultsdds <- results(dds)
 
-change_filter <- change_filter <- which(abs(resultsdds$log2FoldChange > 2) | abs(resultsdds$log2FoldChange < 0.5))
+change_filter <- change_filter <- which(
+                                        abs(resultsdds$log2FoldChange > 2) | 
+                                        abs(resultsdds$log2FoldChange < 0.5)
+                                        )
 
 topVarGenes <- head(order(-rowVars(assay(rld))),20)
 topVarGenes <- topVarGenes[(topVarGenes %in% change_filter)]
