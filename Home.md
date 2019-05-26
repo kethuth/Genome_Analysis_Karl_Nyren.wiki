@@ -185,7 +185,7 @@ pheatmap(mat, annotation_col=df)
 
 ![Gene clustering of BH vs Serum](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/gene_clustering_BH_vs_Serum.png)
 
-We found the purine related protein in this clustering. The gradient is the log-fold change, where blue coloring is closer to no expression and 2 is closer to maximum expression. We see a clear clustering of the two growth mediums, where there is a clear up-regulation in serum samples. The 
+By clustering the gene expression, after first log transforming the data (Some reads are very highly expressed, we want to make sure that a ten fold change is normalized for the heatmap clustering) we can first of all see that the genes, although picked for high variance, is lowly expressed in the BH medium and highly expressed in the serum medium. The pathogenicity cannot be determined without using functional experiments, and before going into further functional experiments one could use the Tn-seq data for possible fitness insight. 
 
 ## Correction of assembly with Nanopore and Illumina reads
 Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cabhttps://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
