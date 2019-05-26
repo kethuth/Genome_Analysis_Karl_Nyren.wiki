@@ -1,24 +1,23 @@
 # Project overview
-The aim for the following project is to mimic a previous bioinformatic study to get a further understanding in the work flow as well as getting more familiar with the data used in such research. The paper that this project will work on is [Zhang et al. 2017](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-017-4299-9), where the group did a research on different fitness traits in a commensal bacteria *Enterococcus faecium* (*E. faecium*), in order to acquire further knowledge in how on in the future could attack the pathogenic properties of this bacterium. To do this they used a plethora of analytical tools and the combination of short (Illumina) and long (PacBio & Nanopore) reads. From this they assembled their own genome, and used expression data (RNA-seq) with the combination of transposon mutant library sequencing (Tn-seq) to infer the fitness of specific traits. Thus, in this project we will follow the steps 
+The aim for the following project is to recreate a previous bioinformatic study to get a further understanding in the work flow as well as getting more familiar with the data used in such research. The paper that this project will work on is [Zhang et al. 2017](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-017-4299-9), where the group performed research on different fitness traits in a commensal bacteria *Enterococcus faecium* (*E. faecium*), in order to acquire further knowledge about how we, in the future, could attack the pathogenic properties of this bacterium. To do this they used a plethora of analytical tools and the combination of short (Illumina) and long (PacBio & Nanopore) reads. From this they assembled their own genome, and used expression data (RNA-seq) with the combination of transposon mutant library sequencing (Tn-seq) to infer the fitness of specific traits. Thus, in this project we will follow the steps 
 
 # Chosen analysis and softwares to use
 In the following section the tools and their purpose in the above mentioned article will be given.
 
 ## Genome assembly with PacBio reads.
-Using the PacBio long reads data we don't use any quality checking tool, the reason for this skip follows. Instead we channel this data into [Canu](https://canu.readthedocs.io/en/latest/) which is a de novo whole-genome shotgun assembler, replacing the Celera Assembler used in the paper (since Celera Assembler is decommissioned). As mentioned before, we skipped quality check and trimming since Canu does that for you. Following is some run of the required settings that will be used for Canu:
+Using the PacBio long reads data we don't use any quality checking tool, and the reason for this is that [Canu](https://canu.readthedocs.io/en/latest/) performs trimming for you. Canu is a de novo whole-genome shotgun assembler, replacing the Celera Assembler used in the paper (Celera Assembler is decommissioned at the time of this project). Following is some run of the required settings that will be used for Canu:
     
-- Input is FASTA or FASTQ, uncompressed or compressed _Note: .zip is not supported_
+- Input is FASTA or FASTQ, uncompressed or compressed _Note: .zip is not supported, only .gz or .gzip_
 - Approximate genome size, for coverage determination, and tech used for read generation. _
 
 ```shell
-$ canu -p <assembly-prefix> -d <assembly-directory> genomeSize=<number>[g|m|k] -pacbio-corrected/raw(if corrected or raw from the start)_
+$ canu -p <assembly-prefix> -d <assembly-directory> genomeSize=<number>[g|m|k] -pacbio-corrected/raw # if corrected or raw from the start_
 ```
 
-Correction is needed on the contigs, this will be a multiple step process integrating [BWA](http://bio-bwa.sourceforge.net/), [SAMtools](http://www.htslib.org/),and [Pilon](https://github.com/broadinstitute/pilon/wiki). 
+### Correction of Canu assembly
+Correction is needed on the contigs, this will be a multiple step process starting with alignment in [BWA](http://bio-bwa.sourceforge.net/), formatting, and sorting in [SAMtools](http://www.htslib.org/),and finally correction of contigs in [Pilon](https://github.com/broadinstitute/pilon/wiki). 
 
-- BWA will be run using multiple tools, index, mem and alignment. This will produce valid contigs, that can be used for further analysis in coverage.
-
-The files going forward into these are the contigs assembled from Canu.
+BWA will be run multiple times, and in all cases there is first indexing of contigs, and then we run the alignment. In this case we use Illumina reads for correction. This will produce valid contigs, that can be used for further analysis in coverage.
 
 ```shell
 $ bwa index ref.fa # To first index the reference
@@ -36,7 +35,7 @@ $ samtools sort -O bam -o <lane_sorted.bam> -T </tmp/lane_temp> <lane_fixmate.sa
 # Finally create an index. 
 $ samtools index -b aln.bam|aln.cram [out.index]
 ```
-From this we will correct our assembly by using Pilon. Pilon requires FASTA in files along with the BAM files the FASTA file was aligned to.
+From this we will correct our assembly by using Pilon. Pilon requires FASTA in files along with the alignment .BAM files created above in BWA.
 
 ```shell
 $ pilon --genome genome.fasta --frags <frags.bam>
@@ -56,14 +55,13 @@ $ quast.py assembly -o /output_dir # Evaluate the contigs
 $ quast.py -R reference_genome assembly # Evaluate the contigs compared to reference genome. Note: Assembled genome from the paper
 ```
 
-GC content, in 100 bp slices out of the contigs, is 37.79 %. N50 is 2,773,702, which is also the largest contig, covering the chromosome of _E. faecium_. Total number of contigs acquired was 8. 
+GC content, in 100 bp slices out of the contigs, is 37.79 %. N50 is 2,773,702, which is also the largest contig, covering the chromosome of _E. faecium_. Total number of contigs used for the assembly was 8, out of 8 gained. 
 
-Length of assembled genome was 32096 bp shorter than reference genome taken from [Zhang et al. 2017](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-017-4299-9). The GC content in the reference was 37.70 %, 12 misassembled blocks, and approximately 98 % coverage to the reference. 
+Length of assembled genome was 32 kbp shorter than reference genome taken from [Zhang et al. 2017](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-017-4299-9). The GC content in the reference was 37.70 %, 12 misassembled blocks, and approximately 98 % coverage to the reference. 
 
-By the looks of our alignment to the genome (see figure below) we can observe an mismatch in start site of the chromosome. Due to circular structure this is very much possible and not a major issue since it only involves the one main chromosome. 
+By the looks of our alignment to the genome (see figure below) we can observe an misalignment of the chromosome. This could be due to the circular structure of the chromosome and the impact of this could have been worse if it would have affected the plasmids as well. However, it seems that this issue is solely affecting the chromosome, and thus we can accept that the start and end are different in the two assemblies. 
 
 ![Alignment of assembly to reference taken from Zhang et al. 2017](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/DNA_assembly_alignment.png)
-
 
 ## Structural and functional annotation
 For structural and functional analysis we will use [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml), this data will be needed later on when we are going to perform differential expression analysis. 
@@ -73,7 +71,7 @@ $ module load bioinfo-tools
 $ module load prokka/1.12-12547ca
 $ prokka --outdir mydir --prefix mygenome contigs.fa
 $
-$ # Visualize it in Artemis
+$ # Visualize the annotation in Artemis
 $ art mydir/mygenome.gff
 ```
 
@@ -82,10 +80,10 @@ The annotation gained a total of 3044 possible coding sequences in our assembly.
 ## Synteny comparison with a closely related genome
 Synteny comparison will be performed by comparing the assembled genome to the papers genome as well as to an public record of _E. hirae_. The comparison to the paper will tell us a bit more about how the assembly, since we used another software, is different and the one to the closely related one will hopefully give us some insight into vancomycin resistant genes. I chose _E. hirae_ due to resistance for vancomycin has been proven by [Toosa, H et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3433965/) and is closely related to _E. faeciunm_([Naser et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1153757/)).
 
-Without going any further into analysis of the synteny, to be done after the differential analysis, we can say that our genome does compare better with the papers genome than the _E. hirae_. A lot of inversions are seen in the alignment which could be due to the shift in the starting sequence that we observed above in the MUMmerplot. The figures of synteny can be found [here](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Project_Data/Data_Rackham/Synteny_Comparison/Comparisons/)
+The synteny was performed in [Artemis Comparison Tools (ACT)](http://dx.doi.org/10.1093/bioinformatics/bti553). Without going any further into analysis of the synteny (cannot be done without using more samples of other closely related species), we can say that our genome does compare better with the papers genome than the _E. hirae_. A lot of inversions are seen in the alignment which could be due to the shift in the starting sequence that we observed above in the MUMmerplot. The figures of synteny can be found [here](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Project_Data/Data_Rackham/Synteny_Comparison/Comparisons/).
 
-## Reads preprocessing: Trimming + quality check (before and after)
-We need to pre-process Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe posible events. 
+## Reads preprocessing: Trimming + Quality Check
+Before one does any kind of processing with reads, one should make sure to correct for the possible technical or biological errors that resides in the read data. We gained a lot of data already pre-trimmed, but for an example we will here trim Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe possible changes in terms of quality. It is also possible that the reads are of very good quality (very rare cases) and thus we wouldn't need to trim the reads, except for removing the adapters.  
 
    - We use [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) in order to observe if there are any major issues with the data. 
 
@@ -99,11 +97,11 @@ $ zcat *fastq.gz | fastqc stdin:my_results --outdir=/some/special/dir_
 $ java -jar <"path to trimmomatic.jar"> PE [-threads <"threads] [-phred33 | -phred64] [-trimlog <"logFile">] ">] [-basein <"inputBase"> | <"input 1"> <"input 2">] [-baseout <"outputBase"> | <"unpaired output 1"> <"paired output 2"> <"unpaired output 2"> <"step 1">_)
 ```
 
-The input for Trimmomatic will be a subset of the raw untrimmed reads from the paper, we will thus only be able to observe the difference in quality before and after trimming, but not do any comparison to the papers quality since they will have a lot more sequences as their input. 
+The input for Trimmomatic will be a subset of the raw untrimmed reads from the paper, we will thus only be able to observe the difference in quality before and after trimming, but not do any comparison to the papers quality since they have all of the reads, thus giving a different pattern then the subset. 
 
 ![Major differences between before and after trimming, output from FastQC](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/trimming_analysis.png)
 
-After trimming the number of reads went down from approximately 280k reads to slim 3k reads. We have removed adapters from the reads, and reduced sequence duplication. As seen in the figure above, there where some major differences seen in the sequence content(A, C) before and after trimming where peaks are evened out. We also see that the theoretical GC-content is now fitting better to the sequences we have(B, D).
+After trimming the number of reads went down from approximately 280k reads to slim 3k reads. We have now removed adapters from the reads, and reduced sequence duplication. As seen in the figure above, there where some major differences seen in the sequence content(A, C), where nucleotide frequency peaks has been evened out. We also see that the observed GC-content now is better fitting the theoretical GC-content(B, D).
 
 ## RNA-Seq reads alignment against assembled genome
 To identify the genes expressed in the _E. faecium_, RNA-seq reads will be aligned using [BWA](http://bio-bwa.sourceforge.net/). The process will be the same for these reads as above DNA reads, since they are in cDNA format after Illumina processing, and as before quality and trimming is required before processing. Important here is that the assembly is indexed, and if not perform the indexing step(_bwa index <"assembly">_)
@@ -185,7 +183,7 @@ pheatmap(mat, annotation_col=df)
 
 ![Gene clustering of BH vs Serum](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/gene_clustering_BH_vs_Serum.png)
 
-By clustering the gene expression, after first log transforming the data (Some reads are very highly expressed, we want to make sure that a ten fold change is normalized for the heatmap clustering) we can first of all see that the genes, although picked for high variance, is lowly expressed in the BH medium and highly expressed in the serum medium. The pathogenicity cannot be determined without using functional experiments, and before going into further functional experiments one could use the Tn-seq data for possible fitness insight. 
+By clustering the gene expression, after first log transforming the data (Some reads are very highly expressed, we want to make sure that a ten fold change is normalized for the heat map clustering) we can first of all see that the genes, although picked for high variance, is lowly expressed in the BH medium and highly expressed in the serum medium. The pathogenicity cannot be determined without using functional experiments, and before going into further functional experiments one could use the Tn-seq data for possible fitness insight. 
 
 ## Correction of assembly with Nanopore and Illumina reads
 Since we ended up with a somewhat incomplete assembly we are going to try completing the assembly with the help of Nanopore and Illumina reads. This can be done through [Spades](http://cabhttps://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/.spbu.ru/software/spades/), an assembler that allows for hybrid assemblies and is also able to use previously assembled contigs with either high or low confidentiality to them. We will then use the assembly we created above as a guidance and use the supplemented Nanopore and Illumina reads. 
@@ -204,7 +202,7 @@ To make some evaluations I decided yo use Quast as we did above, once again by u
 ### Evaluation of new assembly
 The following data was extracted from the report created from Quast.
 
-![spades asssembly alignment to reference](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/spades_assembly_mummerplot.png)
+![spades assembly alignment to reference](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/spades_assembly_mummerplot.png)
 
 By analysis of the MUMmerplot above we see that we again have some misassemblies occurring in our new assembly. In particular, we can see an inversion occurring in the region of 140k-225k mark. We do see a good overlap so the assembly can still complete the full 2.77 MB chromosome. The reason to this is very unclear, especially since the old assembly was used as an guiding contig and the contig covering the chromosome did not have an inversion in this section.  
 
@@ -215,17 +213,6 @@ In the figure above we see the two alignment of contigs created in Canu(A) and t
 ![Summary of Quast report, comparison canu and spades](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_report_rummary.png)
 
 Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the Canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that much of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) indicates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
-
-### Differences in annotation, mapping and differential expression
-Instead of using BWA, we will be using bowtie2. This aligner is particularly good in aligning 50 - 100 bp reads. 
-
-```shell
-$ module load bioinfo-tools
-$ module load samtools/1.9
-$ module load bowtie2/2.3.4.3
-$ bowtie2-build <assembly> <prefix> # Creates and bowtie2 index for the assembly, do this in a directory where you want it
-$ bowtie2 -x <index_basename> -1 <pe_1> -2 <pe_2> | samtools view -bS | samtools sort <output> # Baseout is sam, we want for storage store it as sorted bam files
-```
 
 # Time frame
 As for time plan there is only so far one can prepare, the assessment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 
