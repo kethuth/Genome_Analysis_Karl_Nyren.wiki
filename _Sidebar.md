@@ -1,16 +1,16 @@
 # Genome Analysis Project
 * [Project vverview][project_overview]
 * [Chosen analysis and softwares][chose_an_soft]
-  * [Genome assembly][genome_assembly]
-  * [Assembly evaluation][assmbl_eval]
+  * [Genome assembly, PacBio][genome_assembly]
+    - [Correcting assembly][corr_pac]
+    - [Assembly evaluation][assmbl_eval]
   * [Structural and Functional annotation][strct_fun_annot]
-  * [Synteny]
+  * [Synteny comparison with a closely related genome][Synteny]
   * [Reads Pre-processing][read_proc]
   * [RNA-Seq alignment][rna_align]
   * [Differential expression analysis][diff_expr_analysis]
   * [Correction of assembly with Nanopore and Illumina reads][corr_assembly]
       - [Evaluation of new assembly][corr_assembly_eval]
-      - [Differences in annotation, mapping and differential expression][differences_anno_map_diffexpr]
 * [Time frame]
 * [Data management plan][data_plan]
 
@@ -28,3 +28,4 @@
 [corr_assembly]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#correction-of-assembly-with-nanopore-and-illumina-reads
 [corr_assembly_eval]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#evaluation-of-new-assembly
 [differences_anno_map_diffexpr]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#differences-in-annotation-mapping-and-differential-expression
+[corr_pac]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#correction-of-canu-assembly
