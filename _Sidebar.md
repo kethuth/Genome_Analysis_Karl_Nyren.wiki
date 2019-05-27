@@ -20,7 +20,7 @@
 [assmbl_eval]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#assembly-evaluation
 [strct_fun_annot]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#structural-and-functional-annotation
 [Synteny]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#synteny-comparison-with-a-closely-related-genome
-[read_proc]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#reads-preprocessing-trimming--quality-check-before-and-after
+[read_proc]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#reads-preprocessing-trimming--quality-check
 [rna_align]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#rna-seq-reads-alignment-against-assembled-genome
 [diff_expr_analysis]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#differential-expression-analysis-between-rich-medium-and-heat-inactivated-serum-conditions
 [Time Frame]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#time-frame
