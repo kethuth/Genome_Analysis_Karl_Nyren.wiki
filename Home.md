@@ -158,9 +158,11 @@ ddsHTSeq <- DESeqDataSetFromHTSeqCount(sampleTable = sampleTable,
 dds <- DESeq(ddsHTSeq)
 
 # Create the report from the DESeq2 package, 
+
 DESeq2Report(dds = dds, intgroup = "growth_medium")
 
-# Since expression data is 
+# Since expression data is very variable in expression we will log transform it so that we get an proper heat map
+
 rld <- rlog(dds)
 resultsdds <- results(dds)
 
