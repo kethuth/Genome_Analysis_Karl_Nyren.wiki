@@ -31,9 +31,9 @@ $ bwa mem -M <ref.fa> <read1.fa> <read1.fa> > lane.sam # Map the assembly with i
 # Format the alignments, find the format on the in file automatically by -S, b is output into bam file and -o
 $ samtools view -Sb in.sam|in.bam|in.cram -o ~/home/user/out.bam
 # Sort the alignment file before creating an index
-$ samtools sort -O bam -o <lane_sorted.bam> -T </tmp/lane_temp> <lane_fixmate.sam>
+$ samtools sort -O bam <input.bam> -o <lane_sorted.bam> -T </tmp/lane_temp> 
 # Finally create an index. 
-$ samtools index -b aln.bam|aln.cram [out.index]
+$ samtools index -b <input.bam> <out.index>
 ```
 From this we will correct our assembly by using Pilon. Pilon requires FASTA in files along with the alignment .BAM files created above in BWA.
 
@@ -213,6 +213,8 @@ In the figure above we see the two alignment of contigs created in Canu(A) and t
 ![Summary of Quast report, comparison canu and spades](https://github.com/kethuth/Genome_Analysis_Karl_Nyren/blob/master/Genome_Analysis_Project/Figures/canu_vs_spades_report_rummary.png)
 
 Above is a summary of the report that Quast creates. We can see that the spades assembly have fewer contigs than the Canu one, probably due to fewer gaps in the assembly. We can also see that the size of the largest contig is smaller in the spades assembly, however the difference of 3000 bp does not carry that much of an impact if we look at the gaps in the alignment comparison above. We can also se that in our new assembly we have a closer estimation of the genome length, since we were in fact missing parts in the previous assembly. When comparing GC content the new assembly is even closer than the old one, this in combination with a larger genome fraction (alignment of assembly contigs to reference contigs) indicates on a good comparison between the new assembly and the reference. Our largest alignment decreased in the new assembly, due to the inversion mentioned above, but in total we gained alignment to the reference. 
+
+After completing a new alignment of the spades assembly, this time using bowtie2 instead of BWA for alignment (They used bowtie2 in the paper), and once again doing a genome annotation with prokka. From reading the annotation output we did in this case find all of the 3095 genes that they found in the paper, but we are still missing one of the carbohydrate uptake related genes called manY_2. We do find some of its related genes, such as manX, manZ, and manY etc. but not the very gene that the group did further in vitro studies in on zebra fish strains. The reason for this is quite unclear since the localization of manY_2 is believed to be located in the region of the chromosome in between 1.760mbp and 1.1761 mbp(https://www.ncbi.nlm.nih.gov/pubmed/22769602). This gene is located on the transversion we got on the Canu assembly, but we still find its relatives so this is probably not the cause. If one looks into the annotation created from this paper, we do see that the location of this gene is thought to be in the 700k of the chromosome, which we did align properly, without any transversion, so the case is even more troublesome. If I could make one daring guess I would say that we did not find it with prokka due to the fact that the gene sequence is so short, which is an issue that I mentioned above.  
 
 # Time frame
 As for time plan there is only so far one can prepare, the assessment of the output for instance can either go fast or quick. Below the approximated time for the processing is only displayed, as well as some preprocessing required for the Illumina reads. 
