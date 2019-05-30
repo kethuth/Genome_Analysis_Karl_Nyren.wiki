@@ -112,13 +112,13 @@ The synteny was performed in [Artemis Comparison Tools (ACT)](http://dx.doi.org/
 ## Reads preprocessing: Trimming + Quality Check
 Before one does any kind of processing with reads, one should make sure to correct for the possible technical or biological errors that reside in the read data. We gained a lot of data already pre-trimmed, but for an example, we will here trim Illumina reads. As the title suggests, quality checking will be performed before and after the trimming process to observe possible changes in terms of quality. It is also possible that the reads are of very good quality (very rare cases) and thus we wouldn't need to trim the reads, except for removing the adapters.  
 
-   - We use [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) in order to observe if there are any major issues with the data. 
+   - We use [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) in order to observe if there are any major issues with the data. FastQC will look through the fastq files, which contain firstly read sequence then an annotation of read-quality. If there are high uncertainties in the read data we might either misalign or in all disabling us from creating a correct assembly or mapping.
 
 ```shell 
 $ zcat *fastq.gz | fastqc stdin:my_results --outdir=/some/special/dir
 ```
 
-   - Run [Trimmomatic](http://www.usadellab.org/cms/index.php?page=trimmomatic) to cure the reads into higher quality.
+   - Run [Trimmomatic](http://www.usadellab.org/cms/index.php?page=trimmomatic) to cure the reads into higher quality. One needs to make sure that when trimming you won't remove data so that you are not able to complete an assembly, meaning that if a lot of the data is of low quality and we filter this away we might end up with missing in the end. There are some key option to use in trimmomatic; Leading gives base quality to starting reads, Trailing gives base quality to ending reads, and sliding-window will create a spanning spectrum, of which the reads needs to be of specific quality else the ones of only high quality are used. 
 
 ```shell
 $ java -jar <"path to trimmomatic.jar"> PE [-threads <"threads] [-phred33 | -phred64] [-trimlog <"logFile">] ">] [-basein <"inputBase"> | <"input 1"> <"input 2">] [-baseout <"outputBase"> | <"unpaired output 1"> <"paired output 2"> <"unpaired output 2"> <"step 1">_)
