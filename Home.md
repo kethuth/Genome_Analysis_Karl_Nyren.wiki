@@ -41,6 +41,8 @@ Using the PacBio long reads data we don't use any quality checking tool, and the
 $ canu -p <assembly-prefix> -d <assembly-directory> genomeSize=<number>[g|m|k] -pacbio-corrected/raw # if corrected or raw from the start
 ```
 
+Canu created a total of 8 contigs with a N50 of 2775239, and a total length of 3139009 bp. Some main differences here is that contigs are either one or many unitigs, where unitigs are a special kind of contigs with a high correlation to the read data. Scaffolds differ from contigs in that they are a overlapping region, which may include gaps and is made up from ordered and properly spaced contigs. Out of the report that Canu creates you are able to retrieve some information of how many reads that where trimmed, used and also some k-mer stats that could be used for assembly evaluation. Comparing this assembly to the papers, we are missing a total of 12 contigs, or 7 after that they removed contigs of low coverage and we would in total want 7 contigs, since _E. faecium_ has one chromosome and 6 plasmids. When it comes to kmer, it is all up to how canu will build the graphs used for assembling, smaller k-mers leads to more possible graphs and also less errors but a slower assembly, and vice versa. Furtunately, we do not have any of the distrusting characters such as Y, K, B or N which would have meant that the base is either of uncertainty or a possible SNP. Different assembler perform better in some cases, for instance Canu is great for genome assembly but some assemblers may be better in doing metagenomics or transcriptomics. 
+
 ### Correction of Canu assembly
 Correction is needed on the contigs, this will be a multiple step process starting with alignment in [BWA](http://bio-bwa.sourceforge.net/), formatting, and sorting in [SAMtools](http://www.htslib.org/), and finally correction of contigs in [Pilon](https://github.com/broadinstitute/pilon/wiki). 
 
@@ -52,7 +54,7 @@ $ bwa index ref.fa # First, index the reference
 $ bwa mem -M <ref.fa> <read1.fa> <read1.fa> > lane.sam # Map the assembly with illumina reads for later correction in SAMtoools/pilon.
 ```
 
-- Coverage of both the acquired assembly will be measured with [SAMtools](http://www.htslib.org/) which is using short read alignments to the assembly created in the above BWA. SAMtools will report probable assembly and base-calling errors, which then can be corrected for.
+- Coverage of both the acquired assembly will be measured with [SAMtools](http://www.htslib.org/) which is using short read alignments to the assembly created in the above BWA. SAMtools will report probable assembly and base-calling errors, which then can be corrected for. The SAM files are alignment files with locations and bases involved in the alignment, this is then converted into a binary format, called BAM, which takes up less memory.
 
 ```shell
 # Format the alignments, find the format on the in file automatically by -S, b is output into bam file and -o
@@ -62,6 +64,9 @@ $ samtools sort -O bam <input.bam> -o <lane_sorted.bam> -T </tmp/lane_temp>
 # Finally create an index. 
 $ samtools index -b <input.bam> <out.index>
 ```
+
+
+
 From this we will correct our assembly by using Pilon. Pilon requires FASTA in files along with the alignment .BAM files created above in BWA.
 
 ```shell
@@ -102,7 +107,9 @@ $ # Visualize the annotation in Artemis
 $ art mydir/mygenome.gff
 ```
 
-The annotation gained a total of 3044 possible coding sequences in our assembly. When comparing to the papers annotation we are missing 51 coding sequences and reasons to this is to determine. However, difficulties with assigning coding sequences is a common issue (see [Warren, Andrew S et al. 2010](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3098052/), they found that smaller coding proteins were hard to assign in common annotation tools). 
+The annotation gained a total of 3044 possible coding sequences in our assembly. When comparing to the papers annotation we are missing 51 coding sequences and reasons to this is to determine. However, difficulties with assigning coding sequences is a common issue (see [Warren, Andrew S et al. 2010](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3098052/), they found that smaller coding proteins were hard to assign in common annotation tools). However, annotating Eukaryotic genomes is even trickier due to alternative splicing, and splicing in general, which would've probably resulted in even fever mathces to previous annotation data. I gain a lot of hypothetical proteins, a total of 1292, which are proteins that are lacking annotational data. They are of course not of lesser interest, in fact if they are highly expressed and seemed to be strongly correlated to a trait then one should do further studies in order to find out what these proteins are, if they are real. 
+
+If one where to go the extra step, a great way to make sure that your annotation is correct is to actually cross check it to other annotational tools or databases. There are some softwares developed for this such as [Liu et al. 2013](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-14-172), which is made so that one does need to go through the whole annotation to see if it it is reasonable or not. This tool will look for similarities in order to increase the credability of your annotation, and tell which genes it is uncertain of. 
 
 ## Synteny comparison with a closely related genome
 Synteny comparison will be performed by comparing the assembled genome to the papers genome as well as to a public record of _E. hirae_. The comparison to the paper will tell us a bit more about how the assembly is different since we used another software. The comparison to _E. hirae_ could give us some insight into which genes that could be important for vancomycin resistance. I chose _E. hirae_ due to resistance for vancomycin has been proven by [Toosa, H et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3433965/) and is closely related to _E. faeciunm_([Naser et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1153757/)).
@@ -139,6 +146,8 @@ $ module load load bwa/0.7.8
 $ module load samtools/1.9
 $ bwa mem -M <assembly> <read_1> <read_2> | samtools sort -o ~/path/to/output_dir # We parse it directly through samtools to make a storted file to be used in ht-seq
 ```
+
+Mapping was successful, probably due to that the reads where sufficient and that we are working with prokaryotic gene material, meaning that splicing and intronic regions are of no greater worries. Now as we go further into differential expression we are going to use the fact that; reads aligning to a specific gene will mean that this gene is expressed, if there are multiple reads to the same gene it means that it is even more expressed. We can thus calculate if a gene is either not expressed or expressed in a certain organism. 
 
 ## Differential expression analysis between rich medium and heat-inactivated serum conditions
 Post BWA alignment differential expression is going to be calculated. This requires annotated data in combination with an analytical counting method. For this, we will be using [Prokka](http://www.vicbioinformatics.com/software.prokka.shtml) data gathered above. [HTSeq](https://academic.oup.com/bioinformatics/article/31/2/166/2366196) is then going to be used to count the expression data and from there we can start to draw conclusions in further analytical tools, such as [DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8) in R. 
@@ -250,4 +259,7 @@ Throughout this project, I have been learning how to properly process and handle
 
 The final assembly ended up being longer than the reference assembly with a minor gap in plasmid one and four. By once again annotating the genome we got closer to papers number of CDS', now standing at 3095 whilst the paper had 3217. Understandably so, we do not have a perfect assembly, but there are still some genes such as the manY gene that should be present in my assembly but is not annotated through prokka. 
 
-The synteny performed is not yielding a lot in terms of biological value. If I had managed to gather some fitness data, the vancomycin resistance genes could have been deduced further with the help of my comparison to E. hirae. 
+The synteny performed is not yielding a lot in terms of biological value. If I had managed to gather some fitness data, the vancomycin resistance genes could have been deduced further with the help of my comparison to E. hirae. The differential expression analysis above is not telling us a lot about the actual pathogenic genes involved in the survival for _E. faecium_, we are however seeing that there is some gene activation occuring in the Serum, which is indicating that the environment is activating the bacterium. However, for all that we know the genes that are highly expressed and high in differential expression may just be coexpressed with the fitness gene. If I would have managed to study the Tn-seq data I would have been able to draw some further conclusions about the fitness. This would be because that a missing gene in this case would mean that the strains with the transposon inserted where negatively selected, thus leading to lower expression of the read count and thus showing the importance of the gene for _E. faecium_ survival in serum. 
+
+#### Acknoledgements
+I would really like to take the opportunity to thank the TA's for the course in Genome Analysis for helping us out with understanding the methodology and the thought process. I would also like to thank my class mates, for being helpful and delivering a lot of smart ideas.
