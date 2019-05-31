@@ -13,6 +13,7 @@
   * [Differential expression analysis][diff_expr_analysis]
   * [Correction of assembly with Nanopore and Illumina reads][corr_assembly]
       - [Evaluation of new assembly][corr_assembly_eval]
+
 [project_overview]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#project-overview
 [chose_an_soft]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#chosen-analysis-and-software-to-use
 [genome_assembly]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#genome-assembly-with-pacbio-reads
