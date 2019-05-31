@@ -1,5 +1,5 @@
 # Genome Analysis Project
-* [Project vverview][project_overview]
+* [Project overview][project_overview]
 * [Chosen analysis and softwares][chose_an_soft]
 * [Time frame]
 * [Data management plan][data_plan]
