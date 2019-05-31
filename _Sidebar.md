@@ -1,6 +1,8 @@
 # Genome Analysis Project
 * [Project vverview][project_overview]
 * [Chosen analysis and softwares][chose_an_soft]
+* [Time frame]
+* [Data management plan][data_plan]
   * [Genome assembly, PacBio][genome_assembly]
     - [Correcting assembly][corr_pac]
     - [Assembly evaluation][assmbl_eval]
@@ -11,11 +13,8 @@
   * [Differential expression analysis][diff_expr_analysis]
   * [Correction of assembly with Nanopore and Illumina reads][corr_assembly]
       - [Evaluation of new assembly][corr_assembly_eval]
-* [Time frame]
-* [Data management plan][data_plan]
-
 [project_overview]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#project-overview
-[chose_an_soft]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#chosen-analysis-and-softwares-to-use
+[chose_an_soft]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#chosen-analysis-and-software-to-use
 [genome_assembly]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#genome-assembly-with-pacbio-reads
 [assmbl_eval]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#assembly-evaluation
 [strct_fun_annot]: https://github.com/kethuth/Genome_Analysis_Karl_Nyren/wiki#structural-and-functional-annotation
