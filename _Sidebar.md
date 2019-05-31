@@ -1,8 +1,8 @@
 # Genome Analysis Project
 * [Project overview][project_overview]
-* [Chosen analysis and softwares][chose_an_soft]
 * [Time frame]
 * [Data management plan][data_plan]
+* [Chosen analysis and softwares][chose_an_soft]
   * [Genome assembly, PacBio][genome_assembly]
     - [Correcting assembly][corr_pac]
     - [Assembly evaluation][assmbl_eval]
